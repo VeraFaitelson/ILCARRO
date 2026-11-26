@@ -54,11 +54,19 @@ def test_registration_with_invalid_email_and_valid_password(driver):
     assert not registration_page.is_sign_out_displayed()
 
 
-def test_registration_with_valid_email_and_invalid_password(driver):
+@pytest.mark.parametrize(
+    "invalid_password",
+    [
+        "test",       # Too short (fewer than 8 characters)
+        "Testpass!",  # Missing digit
+        "12345678",   # Missing letters
+    ],
+)
+def test_registration_with_valid_email_and_invalid_password(driver, invalid_password):
     """Verify validation error when password does not meet security requirements"""
     registration_page = RegistrationPage(driver)
     user = generate_user()
-    user.password = INVALID_PASSWORD
+    user.password = invalid_password
 
     registration_page.open_registration_page()
     registration_page.fill_registration_form(user)
@@ -67,7 +75,6 @@ def test_registration_with_valid_email_and_invalid_password(driver):
     assert registration_page.is_submit_button_disabled()
     assert "password" in registration_page.get_field_error_text().lower()
     assert not registration_page.is_sign_out_displayed()
-
 
 def test_registration_with_already_exist_email(driver):
     """Verify error modal appears when registering with an already registered email"""
