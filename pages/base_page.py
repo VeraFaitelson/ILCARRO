@@ -1,10 +1,13 @@
 """Base Page Object containing shared Selenium helper methods"""
+import logging
 
 from selenium.common import TimeoutException
 from selenium.webdriver.common.by import By
 from selenium.webdriver.remote.webdriver import WebDriver
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.wait import WebDriverWait
+
+logger = logging.getLogger(__name__)
 
 
 class BasePage:
@@ -29,10 +32,13 @@ class BasePage:
 
     def click(self, locator):
         """Waits until the element is clickable and performs a click"""
+        logger.debug("Click on %s", locator)
         self.wait.until(EC.element_to_be_clickable(locator)).click()
 
-    def fill(self, locator, value: str):
+    def fill(self, locator, value: str, mask: bool = False):
         """Clears an input field and types the given text"""
+        display_value = "***" if mask else value
+        logger.debug("Fill %s with '%s'", locator, display_value)
         element = self.find(locator)
         element.clear()
         element.send_keys(value)
@@ -45,30 +51,42 @@ class BasePage:
             )
             return True
         except TimeoutException:
+            logger.debug("Element %s not visible after %s seconds", locator, timeout)
             return False
 
     def is_button_disabled(self, locator) -> bool:
         """Checks if a button has the 'disabled' attribute"""
         element = self.find(locator)
-        return element.get_attribute("disabled") is not None
+        disabled = element.get_attribute("disabled") is not None
+        logger.debug("Button %s disabled: %s", locator, disabled)
+        return disabled
 
     def get_field_error_text(self) -> str:
         """Returns the validation error text displayed under an input field"""
-        return self.find(self.FIELD_ERROR).text
+        text = self.find(self.FIELD_ERROR).text
+        logger.debug("Field validation error text: '%s'", text)
+        return text
 
     def get_modal_title(self) -> str:
         """Returns the header text of the popup modal dialog"""
-        return self.find(self.MODAL_TITLE).text
+        title = self.find(self.MODAL_TITLE).text
+        logger.debug("Modal dialog title: '%s'", title)
+        return title
 
     def get_modal_text(self) -> str:
         """Returns the full text content of the popup modal dialog"""
-        return self.find(self.MODAL_BOX).text
+        text = self.find(self.MODAL_BOX).text
+        logger.debug("Modal dialog text: %r", text)
+        return text
 
     def close_modal(self):
         """Clicks 'OK' on the modal dialog and waits until it disappears"""
+        logger.debug("Closing modal dialog")
         self.click(self.MODAL_OK_BUTTON)
         self.wait.until(EC.invisibility_of_element_located(self.MODAL_BOX))
 
     def is_sign_out_displayed(self, timeout: int = 5) -> bool:
         """Checks if the 'Log out' button is visible in the navigation bar"""
-        return self.is_visible(self.SIGN_OUT_BUTTON, timeout=timeout)
+        visible = self.is_visible(self.SIGN_OUT_BUTTON, timeout=timeout)
+        logger.debug("'Log out' button displayed: %s", visible)
+        return visible

@@ -1,6 +1,6 @@
 """User data model for authorization and registration"""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 
 @dataclass
@@ -15,4 +15,4 @@ class User:
     first_name: str
     last_name: str
     email: str
-    password: str
+    password: str = field(repr=False)

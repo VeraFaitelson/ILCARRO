@@ -1,5 +1,6 @@
 """Tests for user registration functionality (positive and negative scenarios)"""
 
+import pytest
 from conftest import DEFAULT_USER
 from pages.registration_page import RegistrationPage
 from utils.data_generator import generate_user

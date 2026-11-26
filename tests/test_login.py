@@ -1,5 +1,6 @@
 """Tests for user login functionality (positive and negative scenarios)"""
 
+import pytest
 from conftest import DEFAULT_USER
 from pages.login_page import LoginPage
 from utils.data_generator import generate_user

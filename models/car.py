@@ -1,6 +1,6 @@
 """Car data model"""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 
 @dataclass
@@ -19,5 +19,5 @@ class Car:
     car_class: str
     serial_number: str
     price_per_day: str
-    about: str = ""
-    image: str = ""
+    about: str = field(default="", repr=False)
+    image: str = field(default="", repr=False)

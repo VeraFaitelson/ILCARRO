@@ -1,5 +1,5 @@
 """Tests for adding a new car ('Let the car work' functionality)"""
-
+import pytest
 from pages.add_car_page import AddCarPage
 from utils.data_generator import generate_car
 
