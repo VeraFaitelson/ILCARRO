@@ -1,18 +1,25 @@
 """Pytest fixtures for browser setup and user authentication"""
 
+import logging
+import os
+
 import pytest
+from dotenv import load_dotenv
 from selenium import webdriver
 
 from models.user import User
 from pages.login_page import LoginPage
+from utils.logger_config import configure_logger
+
+load_dotenv()
 
 BASE_URL = "https://icarro-v1.netlify.app/"
 
 DEFAULT_USER = User(
-    first_name="Test",
-    last_name="User",
-    email="qa_icarro_user@gmail.com",
-    password="TestPass!12345",
+    first_name=os.getenv("TEST_USER_FIRST_NAME", "Test"),
+    last_name=os.getenv("TEST_USER_LAST_NAME", "User"),
+    email=os.getenv("TEST_USER_EMAIL", ""),
+    password=os.getenv("TEST_USER_PASSWORD", ""),
 )
 
 
