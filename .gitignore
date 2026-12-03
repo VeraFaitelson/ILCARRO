@@ -218,3 +218,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+logs/
+screenshots/
+
+
+pytest tests/test_login.py --alluredir=allure-results --clean-alluredir
