@@ -30,36 +30,39 @@ DEFAULT_USER = User(
 configure_logger()
 logger = logging.getLogger(__name__)
 
-
 def pytest_addoption(parser):
-    """Registers custom CLI options for pytest."""
-    parser.addoption(
-        "--browser",
-        action="store",
-        default="chrome",
-        help="Browser to run tests: chrome, firefox, or edge",
-    )
+    """Registers custom CLI options for browser selection and headless mode"""
+    parser.addoption("--browser", action="store", default="chrome", help="Browser: chrome, firefox, edge")
+    parser.addoption("--headless", action="store_true", default=False, help="Run browser in headless mode")
 
 
 @pytest.fixture
 def driver(request):
     """Initializes selected WebDriver before a test and closes it afterward."""
     browser_name = request.config.getoption("browser").lower()
-    logger.info("=== Start test: %s (browser: %s) ===", request.node.name, browser_name)
+    headless = request.config.getoption("headless")
+    logger.info("=== Start test: %s (browser: %s, headless: %s) ===", request.node.name, browser_name, headless)
 
     if browser_name == "chrome":
         options = webdriver.ChromeOptions()
-        options.add_argument("--start-maximized")
+        if headless:
+            options.add_argument("--headless=new")
         browser = webdriver.Chrome(options=options)
     elif browser_name == "firefox":
-        browser = webdriver.Firefox()
-        browser.maximize_window()
+        options = webdriver.FirefoxOptions()
+        if headless:
+            options.add_argument("--headless")
+        browser = webdriver.Firefox(options=options)
     elif browser_name == "edge":
         options = webdriver.EdgeOptions()
-        options.add_argument("--start-maximized")
+        if headless:
+            options.add_argument("--headless=new")
         browser = webdriver.Edge(options=options)
     else:
         raise ValueError(f"Invalid browser: {browser_name}")
+
+    if not headless:
+        browser.maximize_window()
 
     browser.get(BASE_URL)
 
@@ -67,7 +70,6 @@ def driver(request):
 
     logger.info("=== End test: %s ===\n", request.node.name)
     browser.quit()
-
 
 @pytest.fixture
 def authenticated(driver):
