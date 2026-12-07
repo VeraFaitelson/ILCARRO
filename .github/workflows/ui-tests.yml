@@ -3,7 +3,7 @@ name: UI Tests
 on:
   workflow_dispatch:
   schedule:
-    - cron: '18 19 * * 1'
+    - cron: '20 6 * * 2'
 
 jobs:
   test-chrome:
