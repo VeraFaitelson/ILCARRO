@@ -24,12 +24,16 @@ jobs:
           TEST_USER_PASSWORD: ${{ secrets.TEST_USER_PASSWORD }}
         run: pytest tests/ --browser chrome --headless --alluredir=allure-results
 
-      - name: Upload Allure results (Chrome)
+      - name: Upload diagnostic (Chrome)
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: allure-results-chrome
-          path: allure-results
+          name: chrome-diagnostics
+          path: |
+            logs/
+            screenshots/
+            allure-results/
+          if-no-files-found: ignore
 
   test-firefox:
     needs: test-chrome
@@ -52,9 +56,13 @@ jobs:
           TEST_USER_PASSWORD: ${{ secrets.TEST_USER_PASSWORD }}
         run: pytest tests/ --browser firefox --headless --alluredir=allure-results
 
-      - name: Upload Allure results (Firefox)
+      - name: Upload diagnostic (Firefox)
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: allure-results-firefox
-          path: allure-results
+          name: firefox-diagnostics
+          path: |
+            logs/
+            screenshots/
+            allure-results/
+          if-no-files-found: ignore
