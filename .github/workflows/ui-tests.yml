@@ -16,10 +16,44 @@ jobs:
 
       - run: pip install -r requirements.txt
 
-      - name: Run IlCarro UI tests
+      - name: Run IlCarro UI tests (Chrome)
         env:
           TEST_USER_FIRST_NAME: ${{ secrets.TEST_USER_FIRST_NAME }}
           TEST_USER_LAST_NAME: ${{ secrets.TEST_USER_LAST_NAME }}
           TEST_USER_EMAIL: ${{ secrets.TEST_USER_EMAIL }}
           TEST_USER_PASSWORD: ${{ secrets.TEST_USER_PASSWORD }}
-        run: pytest tests/ --browser chrome --headless
+        run: pytest tests/ --browser chrome --headless --alluredir=allure-results
+
+      - name: Upload Allure results (Chrome)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-results-chrome
+          path: allure-results
+
+  test-firefox:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+
+      - run: pip install -r requirements.txt
+
+      - name: Run IlCarro UI tests (Firefox)
+        env:
+          TEST_USER_FIRST_NAME: ${{ secrets.TEST_USER_FIRST_NAME }}
+          TEST_USER_LAST_NAME: ${{ secrets.TEST_USER_LAST_NAME }}
+          TEST_USER_EMAIL: ${{ secrets.TEST_USER_EMAIL }}
+          TEST_USER_PASSWORD: ${{ secrets.TEST_USER_PASSWORD }}
+        run: pytest tests/ --browser firefox --headless --alluredir=allure-results
+
+      - name: Upload Allure results (Firefox)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-results-firefox
+          path: allure-results
