@@ -47,16 +47,20 @@ def driver(request):
         options = webdriver.ChromeOptions()
         if headless:
             options.add_argument("--headless=new")
+            options.add_argument("--window-size=1920,1080")
         browser = webdriver.Chrome(options=options)
     elif browser_name == "firefox":
         options = webdriver.FirefoxOptions()
         if headless:
             options.add_argument("--headless")
+            options.add_argument("--width=1920")
+            options.add_argument("--height=1080")
         browser = webdriver.Firefox(options=options)
     elif browser_name == "edge":
         options = webdriver.EdgeOptions()
         if headless:
             options.add_argument("--headless=new")
+            options.add_argument("--window-size=1920,1080")
         browser = webdriver.Edge(options=options)
     else:
         raise ValueError(f"Invalid browser: {browser_name}")
